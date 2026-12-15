@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muslim Education Academy - Student ID Card Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+<style>
+:root {
+  --green: #0b4f35;
+  --green-dark: #063523;
+  --gold: #c99a2e;
+  --gold-light: #f3e3b3;
+  --cream: #faf7f0;
+  --white: #ffffff;
+  --text: #16241e;
+  --muted: #55665e;
+  --border: #dfd6c3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.45;
+  padding: 20px 14px 48px;
+}
+
+.page-header {
+  max-width: 1140px;
+  margin: 0 auto 22px;
+  background: linear-gradient(135deg, var(--green-dark), var(--green));
+  color: white;
+  padding: 18px 22px;
+  border-radius: 14px;
+  border-bottom: 4px solid var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(11,79,53,.14);
+}
+
+.page-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.page-header img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: white;
+  border: 2px solid var(--gold);
+  padding: 2px;
+}
+
+.page-header h1 { font-size: 1.25rem; }
+.page-header p { font-size: .85rem; color: var(--gold-light); }
+
+.main-grid {
+  max-width: 1140px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(11,79,53,.06);
+}
+
+.panel-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--green);
+  padding-bottom: 8px;
+  margin: 18px 0 12px;
+  border-bottom: 2px solid var(--gold-light);
+}
+
+.panel-section-title:first-child { margin-top: 0; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-group { margin-bottom: 12px; }
+.form-row .form-group { margin-bottom: 0; }
+
+label {
+  display: block;
+  font-size: .82rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.5px solid #cfd8d2;
+  border-radius: 8px;
+  font-size: .9rem;
+  color: var(--text);
+  background: white;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(11,79,53,.1);
+}
+
+input[type="file"] {
+  width: 100%;
+  font-size: .82rem;
+  padding: 6px;
+  border: 1px dashed var(--gold);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+input[type="color"] {
+  width: 100%;
+  height: 36px;
+  border: 1.5px solid #cfd8d2;
+  border-radius: 8px;
+  cursor: pointer;
+  background: white;
+  padding: 2px;
+}
+
+.helper-note {
+  font-size: .76rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:active { transform: scale(.98); }
+
+.btn-primary {
+  background: var(--green);
+  color: white;
+  flex: 1;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: white;
+  flex: 1;
+}
+
+.btn-outline {
+  background: white;
+  color: var(--green);
+  border: 1.5px solid var(--green);
+}
+
+.preview-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.preview-label {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+.id-card {
+  width: 340px;
+  min-height: 530px;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  box-shadow: 0 14px 32px rgba(11,79,53,.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.id-header {
+  background: linear-gradient(160deg, var(--green-dark), var(--green));
+  color: white;
+  padding: 14px 14px 18px;
+  text-align: center;
+  border-bottom: 4px solid var(--gold);
+}
+
+.id-logo-box {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+  background: white;
+  border: 2px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.id-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.id-academy-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.id-badge-title {
+  display: inline-block;
+  margin-top: 6px;
+  background: var(--gold);
+  color: white;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.id-body {
+  padding: 14px 16px 10px;
+  background: linear-gradient(180deg, var(--cream), white 38%);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.student-photo-frame {
+  width: 98px;
+  height: 112px;
+  border-radius: 10px;
+  border: 2.5px solid var(--gold);
+  background: #eef2ef;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.student-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.student-name-display {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  text-align: center;
+}
+
+.student-id-pill {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--gold-light);
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin: 4px 0 10px;
+  border: 1px solid var(--gold);
+}
+
+.info-qr-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.35fr .65fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.details-table {
+  width: 100%;
+  font-size: .76rem;
+  border-collapse: collapse;
+}
+
+.details-table tr { border-bottom: 1px dashed #e2dccb; }
+.details-table tr:last-child { border-bottom: none; }
+
+.details-table td {
+  padding: 3.5px 2px;
+  vertical-align: top;
+}
+
+.detail-key {
+  font-weight: 700;
+  color: var(--muted);
+  width: 44%;
+}
+
+.detail-val {
+  font-weight: 700;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  min-width: 85px;
+}
+
+.qr-box canvas, .qr-box img {
+  width: 72px !important;
+  height: 72px !important;
+}
+
+.qr-caption {
+  font-size: .6rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.id-footer {
+  background: var(--green);
+  color: white;
+  padding: 8px 12px;
+  text-align: center;
+  font-size: .7rem;
+  border-top: 3px solid var(--gold);
+}
+
+.id-footer .contact-line {
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.id-footer .tagline {
+  font-size: .64rem;
+  margin-top: 1px;
+}
+
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .preview-wrapper { order: -1; }
+}
+
+@media (max-width: 520px) {
+  .form-row { grid-template-columns: 1fr; }
+  .id-card { width: 100%; max-width: 340px; }
+}
+
+@media print {
+  body { background: white !important; padding: 0 !important; }
+  .page-header, .panel, .preview-label, .btn-group, .helper-note {
+    display: none !important;
+  }
+  .main-grid, .preview-wrapper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .id-card {
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="page-header">
+  <div class="page-header-left">
+    <img id="topBarLogo" src="logo.jpg" alt="Academy Logo">
+    <div>
+      <h1 id="topBarAcademyName">Muslim Education Academy</h1>
+      <p>Official Student ID Card Generator • PDF & Print</p>
+    </div>
+  </div>
+</header>
+
+<main class="main-grid">
+
+<section class="panel" aria-label="Student ID Card Form">
+
+  <div class="panel-section-title">১. শিক্ষার্থীর তথ্য (Student Information)</div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="studentNameInput">Student Name</label>
+      <input type="text" id="studentNameInput" value="Abdullah Al Mamun">
+    </div>
+    <div class="form-group">
+      <label for="studentIdInput">Student ID</label>
+      <input type="text" id="studentIdInput" value="MEA-2026-001">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="classInput">Class</label>
+      <input type="text" id="classInput" value="Alim 1st Year">
+    </div>
+    <div class="form-group">
+      <label for="departmentInput">Department</label>
+      <input type="text" id="departmentInput" value="Islamic Studies">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="dobInput">Date of Birth</label>
+      <input type="date" id="dobInput" value="2010-05-12">
+    </div>
+    <div class="form-group">
+      <label for="bloodGroupInput">Blood Group</label>
+      <select id="bloodGroupInput">
+        <option value="">Select</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="contactInput">Contact Information</label>
+      <input type="text" id="contactInput" value="+201283566891">
+    </div>
+    <div class="form-group">
+      <label for="studentPhotoInput">Student Photo</label>
+      <input type="file" id="studentPhotoInput" accept="image/*">
+    </div>
+  </div>
+
+  <div class="panel-section-title">২. প্রতিষ্ঠানের নাম, লোগো ও কালার</div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="academyNameInput">Academy Name</label>
+      <input type="text" id="academyNameInput" value="Muslim Education Academy">
+    </div>
+    <div class="form-group">
+      <label for="logoUploadInput">Upload Academy Logo</label>
+      <input type="file" id="logoUploadInput" accept="image/*">
+      <p class="helper-note">নিজস্ব লোগো নির্বাচন করে প্রিভিউতে দেখুন। স্থায়ীভাবে রাখতে GitHub-এও আপলোড করতে হবে।</p>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="primaryColorInput">Primary Color</label>
+      <input type="color" id="primaryColorInput" value="#0b4f35">
+    </div>
+    <div class="form-group">
+      <label for="secondaryColorInput">Secondary Color</label>
+      <input type="color" id="secondaryColorInput" value="#c99a2e">
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button type="button" class="btn-primary" id="generateBtn">Refresh Card</button>
+    <button type="button" class="btn-gold" id="downloadPdfBtn">Download PDF</button>
+    <button type="button" class="btn-outline" id="printCardBtn">Print Card</button>
+    <button type="button" class="btn-outline" id="resetBtn">Reset</button>
+  </div>
+</section>
+
+<aside class="preview-wrapper">
+  <div class="preview-label">Live Student ID Card Preview</div>
+
+  <article class="id-card" id="idCardElement">
+
+    <div class="id-header">
+      <div class="id-logo-box">
+        <img id="cardLogoImg" src="logo.jpg" alt="Academy Logo">
+      </div>
+      <div class="id-academy-name" id="cardAcademyName">Muslim Education Academy</div>
+      <div class="id-badge-title">Student Identity Card</div>
+    </div>
+
+    <div class="id-body">
+      <div class="student-photo-frame">
+        <img id="cardStudentPhoto" alt="Student Photo"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='220'%3E%3Crect width='200' height='220' fill='%23e6eee9'/%3E%3Ccircle cx='100' cy='78' r='36' fill='%239cb0a5'/%3E%3Cpath d='M34 205c0-36 30-62 66-62s66 26 66 62' fill='%239cb0a5'/%3E%3C/svg%3E">
+      </div>
+
+      <div class="student-name-display" id="cardStudentName">Abdullah Al Mamun</div>
+      <div class="student-id-pill" id="cardStudentIdBadge">ID: MEA-2026-001</div>
+
+      <div class="info-qr-row">
+        <table class="details-table">
+          <tbody>
+            <tr><td class="detail-key">Class:</td><td class="detail-val" id="cardClass">Alim 1st Year</td></tr>
+            <tr><td class="detail-key">Dept:</td><td class="detail-val" id="cardDepartment">Islamic Studies</td></tr>
+            <tr><td class="detail-key">DOB:</td><td class="detail-val" id="cardDob">2010-05-12</td></tr>
+            <tr><td class="detail-key">Blood:</td><td class="detail-val" id="cardBlood">-</td></tr>
+          </tbody>
+        </table>
+
+        <div class="qr-box">
+          <div id="qrcodeContainer"></div>
+          <span class="qr-caption">Scan ID</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="id-footer">
+      <div class="contact-line" id="cardContact">Contact: +201283566891</div>
+      <div class="tagline">Knowledge • Faith • Excellence</div>
+    </div>
+
+  </article>
+</aside>
+
+</main>
+
+<script>
+(function () {
+  const DEFAULT = {
+    academyName: "Muslim Education Academy",
+    logo: "logo.jpg",
+    primary: "#0b4f35",
+    secondary: "#c99a2e",
+    studentName: "Abdullah Al Mamun",
+    studentId: "MEA-2026-001",
+    studentClass: "Alim 1st Year",
+    department: "Islamic Studies",
+    dob: "2010-05-12",
+    blood: "",
+    contact: "+201283566891"
+  };
+
+  const $ = id => document.getElementById(id);
+
+  const fields = [
+    "studentNameInput", "studentIdInput", "classInput",
+    "departmentInput", "dobInput", "bloodGroupInput",
+    "contactInput", "academyNameInput",
+    "primaryColorInput", "secondaryColorInput"
+  ].map($);
+
+  let uploadedLogo = null;
+  let uploadedPhoto = null;
+
+  function applyColors() {
+    const primary = $("primaryColorInput").value;
+    const secondary = $("secondaryColorInput").value;
+
+    document.documentElement.style.setProperty("--green", primary);
+    document.documentElement.style.setProperty("--green-dark", primary);
+    document.documentElement.style.setProperty("--gold", secondary);
+  }
+
+  function renderQR() {
+    const container = $("qrcodeContainer");
+    container.innerHTML = "";
+
+    if (!window.QRCode) {
+      container.textContent = "QR unavailable";
+      return;
+    }
+
+    const details = [
+      "Academy: " + $("academyNameInput").value,
+      "Name: " + $("studentNameInput").value,
+      "ID: " + $("studentIdInput").value,
+      "Class: " + $("classInput").value,
+      "Department: " + $("departmentInput").value
+    ].join(" | ");
+
+    new QRCode(container, {
+      text: details,
+      width: 72,
+      height: 72,
+      colorDark: $("primaryColorInput").value,
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function updatePreview() {
+    const academy = $("academyNameInput").value.trim() || DEFAULT.academyName;
+
+    $("topBarAcademyName").textContent = academy;
+    $("cardAcademyName").textContent = academy;
+    $("cardStudentName").textContent =
+      $("studentNameInput").value.trim() || "Student Name";
+    $("cardStudentIdBadge").textContent =
+      "ID: " + ($("studentIdInput").value.trim() || "ID-000");
+    $("cardClass").textContent = $("classInput").value || "-";
+    $("cardDepartment").textContent = $("departmentInput").value || "-";
+    $("cardDob").textContent = $("dobInput").value || "-";
+    $("cardBlood").textContent = $("bloodGroupInput").value || "-";
+    $("cardContact").textContent =
+      "Contact: " + ($("contactInput").value.trim() || "-");
+
+    applyColors();
+    renderQR();
+  }
+
+  function loadImage(input, callback) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      input.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = event => callback(event.target.result);
+    reader.readAsDataURL(file);
+  }
+
+  $("studentPhotoInput").addEventListener("change", function () {
+    loadImage(this, function (data) {
+      uploadedPhoto = data;
+      $("cardStudentPhoto").src = data;
+    });
+  });
+
+  $("logoUploadInput").addEventListener("change", function () {
+    loadImage(this, function (data) {
+      uploadedLogo = data;
+      $("cardLogoImg").src = data;
+      $("topBarLogo").src = data;
+    });
+  });
+
+  fields.forEach(field => {
+    field.addEventListener("input", updatePreview);
+    field.addEventListener("change", updatePreview);
+  });
+
+  $("generateBtn").addEventListener("click", function () {
+    updatePreview();
+    $("idCardElement").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  });
+
+  $("printCardBtn").addEventListener("click", function () {
+    updatePreview();
+    window.print();
+  });
+
+  $("downloadPdfBtn").addEventListener("click", function () {
+    updatePreview();
+
+    const studentId = ($("studentIdInput").value.trim() || "Student-ID")
+      .replace(/[^a-zA-Z0-9-_]/g, "_");
+
+    if (typeof window.html2pdf !== "function") {
+      alert("PDF library is not available. Please use Print Card instead.");
+      return;
+    }
+
+    const options = {
+      margin: 10,
+      filename: studentId + "-ID-Card.pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    };
+
+    window.html2pdf()
+      .set(options)
+      .from($("idCardElement"))
+      .save();
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    $("academyNameInput").value = DEFAULT.academyName;
+    $("primaryColorInput").value = DEFAULT.primary;
+    $("secondaryColorInput").value = DEFAULT.secondary;
+    $("studentNameInput").value = DEFAULT.studentName;
+    $("studentIdInput").value = DEFAULT.studentId;
+    $("classInput").value = DEFAULT.studentClass;
+    $("departmentInput").value = DEFAULT.department;
+    $("dobInput").value = DEFAULT.dob;
+    $("bloodGroupInput").value = DEFAULT.blood;
+    $("contactInput").value = DEFAULT.contact;
+
+    $("studentPhotoInput").value = "";
+    $("logoUploadInput").value = "";
+
+    uploadedPhoto = null;
+    uploadedLogo = null;
+
+    $("cardStudentPhoto").src =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='220'%3E%3Crect width='200' height='220' fill='%23e6eee9'/%3E%3Ccircle cx='100' cy='78' r='36' fill='%239cb0a5'/%3E%3Cpath d='M34 205c0-36 30-62 66-62s66 26 66 62' fill='%239cb0a5'/%3E%3C/svg%3E";
+
+    $("cardLogoImg").src = DEFAULT.logo;
+    $("topBarLogo").src = DEFAULT.logo;
+
+    updatePreview();
+  });
+
+  $("topBarLogo").addEventListener("error", function () {
+    this.style.visibility = "hidden";
+  });
+
+  $("cardLogoImg").addEventListener("error", function () {
+    this.style.visibility = "hidden";
+  });
+
+  window.addEventListener("DOMContentLoaded", function () {
+    updatePreview();
+  });
+
+  updatePreview();
+})();
+</script>
+
+</body>
+</html>
